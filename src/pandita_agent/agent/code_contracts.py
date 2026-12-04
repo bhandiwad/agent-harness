@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
+from pandita_agent import limits
 from pandita_agent.contracts import Contract
 
 
@@ -68,8 +69,8 @@ class CodeProject(PackageRequest):
                 )
             if "\0" in value:
                 raise ValueError("Project files must contain text.")
-        if sum(len(v.encode()) for v in self.files.values()) > 32768:
-            raise ValueError("Project source must fit within 32 KB.")
+        if sum(len(v.encode()) for v in self.files.values()) > limits.CODE_PROJECT_BYTES:
+            raise ValueError("Project source must fit within " + limits.kb(limits.CODE_PROJECT_BYTES) + ".")
         if self.entrypoint not in self.files or not self.entrypoint.endswith(
             ".py" if self.language == "python" else ".js"
         ):

@@ -1,5 +1,6 @@
 """Durable sequential handoffs using the existing native frame/budget machinery."""
 
+from pandita_agent import limits
 from pandita_agent.agent.storage import Conflict
 from pandita_agent.contracts import canonical
 
@@ -44,9 +45,9 @@ def advance(runner, row, root):
             "task": member.instructions,
         }
     )
-    if len(prompt.encode()) > 32768:
+    if len(prompt.encode()) > limits.HANDOFF_BYTES:
         raise Conflict(
-            "Team handoff exceeded 32 KB. Reduce the task or intermediate output."
+            "Team handoff exceeded " + limits.kb(limits.HANDOFF_BYTES) + ". Reduce the task or intermediate output."
         )
 
     def begin(s):
@@ -133,8 +134,8 @@ def advance_nested(runner, row):
             "task": member.instructions,
         }
     )
-    if len(prompt.encode()) > 32768:
-        raise Conflict("Team handoff exceeded 32 KB. Reduce the intermediate output.")
+    if len(prompt.encode()) > limits.HANDOFF_BYTES:
+        raise Conflict("Team handoff exceeded " + limits.kb(limits.HANDOFF_BYTES) + ". Reduce the intermediate output.")
 
     def begin(state):
         current = state["run"]

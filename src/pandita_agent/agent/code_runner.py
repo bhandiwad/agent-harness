@@ -9,6 +9,7 @@ from uuid import uuid4
 
 import httpx2
 
+from pandita_agent import limits
 from pandita_agent.agent.native_tools import write_file
 from pandita_agent.agent.storage import Conflict
 from pandita_agent.bindings import ModelBinding
@@ -191,12 +192,12 @@ async def step(runner, row, agent, root):
         if (
             not isinstance(answer, str)
             or not answer.strip()
-            or len(answer) > 32768
+            or len(answer) > limits.TURN_CHARS
             or not isinstance(files, dict)
             or len(files) > 16
         ):
             raise CodeError(
-                "Return a nonempty answer within 32 KB and at most 16 files."
+                "Return a nonempty answer within " + limits.kb(limits.TURN_CHARS) + " and at most 16 files."
             )
 
         def complete(s):
@@ -238,8 +239,8 @@ async def step(runner, row, agent, root):
         raise CodeError("Code returned an invalid operation.")
     if request.get("kind") == "model":
         prompt = request.get("prompt")
-        if not isinstance(prompt, str) or not 1 <= len(prompt) <= 32768:
-            raise CodeError("ctx.generate requires a prompt within 32 KB.")
+        if not isinstance(prompt, str) or not 1 <= len(prompt) <= limits.TURN_CHARS:
+            raise CodeError("ctx.generate requires a prompt within " + limits.kb(limits.TURN_CHARS) + ".")
         model = runner.models[agent.model]
         instructions = runner.base_instructions(row, agent)
         estimate = token_upper_bound(

@@ -5,6 +5,8 @@ from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation, localcontext
 from pathlib import PurePosixPath
 
+from pandita_agent import limits
+
 
 class WorkspaceConflict(ValueError):
     """A local edit was rejected before mutation; the model may read and correct it."""
@@ -72,7 +74,7 @@ NATIVE = {
         "schema": schema(
             {
                 "path": PATH,
-                "content": {"type": "string", "maxLength": 32768},
+                "content": {"type": "string", "maxLength": limits.RUN_FILE_BYTES},
                 "expected_digest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
             },
             ["path", "content", "expected_digest"],
@@ -100,7 +102,7 @@ def write_file(state, path, content, expected_digest):
 
     valid_path(path)
     raw = content.encode("utf-8")
-    if len(raw) > 32768 or "\x00" in content:
+    if len(raw) > limits.RUN_FILE_BYTES or "\x00" in content:
         raise ToolInputError("Workspace files must be bounded UTF-8 text, without null bytes.")
     files = state.setdefault("files", {})
     previous = files.get(path)

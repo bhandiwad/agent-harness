@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import text
 
+from pandita_agent import limits
 from pandita_agent.agent.capabilities import Capabilities, read_instructions
 from pandita_agent.agent.chat_reasoning import select, visible
 from pandita_agent.agent.checks import CompletionContext, CompletionResult
@@ -360,7 +361,7 @@ class Runner:
             if (
                 len(requests) >= 128
                 or sum(len(t.encode()) for t in requests) + len(request.text.encode())
-                > 32768
+                > limits.TURN_CHARS
             ):
                 raise Conflict(
                     "Retained user requests are full; start a new conversation with explicit requirements."

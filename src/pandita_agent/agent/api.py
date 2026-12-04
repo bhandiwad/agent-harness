@@ -16,6 +16,7 @@ from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 
+from pandita_agent import limits
 from pandita_agent.agent.capabilities import Capabilities, read_instructions
 from pandita_agent.agent.chat_reasoning import visible
 from pandita_agent.agent.contracts import (
@@ -92,7 +93,7 @@ def create_app(runner):
         raw = bytearray()
         async for chunk in request.stream():
             raw.extend(chunk)
-            if len(raw) > 65536:
+            if len(raw) > limits.REQUEST_BYTES:
                 raise HTTPException(413, "Request exceeds its limit.")
         return contract.model_validate_json(raw)
 

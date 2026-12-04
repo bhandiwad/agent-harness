@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
+from pandita_agent import limits
 from pandita_agent.agent.capabilities import InstructionTree
 from pandita_agent.agent.budgets import BudgetPolicy
 from pandita_agent.agent.safety import SafetyPolicy
@@ -303,7 +304,7 @@ class Command(Contract):
 
 
 class Turn(Command):
-    text: NonemptyText = Field(max_length=32768)
+    text: NonemptyText = Field(max_length=limits.TURN_CHARS)
 
 
 class Decision(Command):
@@ -324,7 +325,7 @@ class Memory(Command):
 
 class Upload(Command):
     path: str = Field(pattern=r"^[a-zA-Z0-9_./-]{1,160}$")
-    content: str = Field(max_length=32768)
+    content: str = Field(max_length=limits.RUN_FILE_BYTES)
     expected_digest: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
